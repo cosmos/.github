@@ -98,7 +98,8 @@ example the `cosmos-sdk-priv-nov-1-2026` repository contains patches that will
 be made public on November 1st, 2026.
 
 Access is granted to chain development teams and to major exchange partners.
-Both must have passed KYC and run the repository in production. Each month's
+Both must have passed KYC and run the repository in production. To apply, fill
+in [this form](https://forms.gle/zAdhVN7WTw7Vn2GJ6). Each month's
 repositories are created fresh and collaborators are reinvited, which keeps the
 access list current. They are rebased periodically against `main` and the
 maintained release branches, so they stay current with their public
