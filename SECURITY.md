@@ -253,7 +253,10 @@ the team that imposed it.
 
 ## Repository Scope
 
-Supported components are the ones listed in the current
-[release family](https://docs.cosmos.network/sdk/latest/release-family).
-Repositories outside that list, including archived repositories, are not in
+Supported components are the ones listed in the Active
+[release family](https://docs.cosmos.network/sdk/latest/release-family),
+plus any family or version still inside its six-month security window, as
+listed on that page. IBC-Go is maintained under LF Decentralized Trust outside
+the release families, and remains in scope for the bug bounty. Other
+repositories outside that list, including archived repositories, are not in
 scope.
