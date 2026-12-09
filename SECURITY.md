@@ -47,7 +47,8 @@ Cosmos Labs operates a bug bounty program through **Immunefi**.
 Eligible reports are rewarded based on severity, impact, and quality.
 
 **In Scope:** Core Cosmos Stack components, including the Cosmos SDK,
-CometBFT, IBC, Cosmos EVM, and other critical infrastructure components.
+CometBFT, Cosmos EVM, CosmWasm, IBC, and other critical infrastructure
+components.
 
 The authoritative scope definition, severity classifications, and
 reward ranges are maintained on the [Cosmos Immunefi program
@@ -253,7 +254,9 @@ the team that imposed it.
 
 ## Repository Scope
 
-Supported components are the ones listed in the current
-[release family](https://docs.cosmos.network/sdk/latest/release-family).
-Repositories outside that list, including archived repositories, are not in
-scope.
+Supported components are the versions in the current supported set and the
+versions it is retiring, listed on the
+[supported versions page](https://docs.cosmos.network/sdk/latest/release-family).
+Versions past their end-of-life date are not in scope. The IBC components, which
+LF Decentralized Trust maintains, remain in bug bounty scope. Repositories
+outside that list, including archived repositories, are not in scope.
