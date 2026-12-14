@@ -105,16 +105,23 @@ def page_of(mk):
     return mk.removeprefix("<!-- policy-sync:").split(":", 1)[0]
 
 
-def plan(mismatches, open_issues, acknowledged=frozenset(), fetched=None):
+def fact_of(mk):
+    return mk.removeprefix("<!-- policy-sync:").split(":", 1)[1].removesuffix(" -->")
+
+
+def plan(mismatches, open_issues, acknowledged=frozenset(), fetched=None,
+         unsettled=frozenset()):
     """open_issues: marker -> issue number. acknowledged: markers of issues a
     maintainer closed while still labeled. fetched: page ids that were fetched,
-    or None for all. Returns (to_create, to_clear)."""
+    or None for all. unsettled: fact ids that could not be evaluated this run;
+    their open issues are left alone. Returns (to_create, to_clear)."""
     live = [m for m in mismatches if not m.frozen]
     live_markers = {m.marker for m in live}
     to_create = [m for m in live
                  if m.marker not in open_issues and m.marker not in acknowledged]
     to_clear = {mk: n for mk, n in open_issues.items()
                 if mk not in live_markers
+                and fact_of(mk) not in unsettled
                 and (fetched is None or page_of(mk) in fetched)}
     return to_create, to_clear
 
@@ -126,17 +133,20 @@ def fetch(url):
 
 
 def url_resolves(url):
-    """False only on a definite 404 or 410. Any other failure is unknown (True),
-    so a network blip never opens an issue."""
+    """True on success, False on a definite 404 or 410, None when unknown (any
+    other failure). Unknown never opens an issue and never clears one."""
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "policy-sync-check"})
         with urllib.request.urlopen(req, timeout=30):
             return True
     except urllib.error.HTTPError as e:
-        return e.code not in (404, 410)
+        if e.code in (404, 410):
+            return False
+        print(f"[warning] could not probe {url}: HTTP {e.code}", file=sys.stderr)
+        return None
     except FETCH_ERRORS as e:
         print(f"[warning] could not probe {url}: {e}", file=sys.stderr)
-        return True
+        return None
 
 
 def gh(*args):
@@ -187,12 +197,14 @@ def apply(to_create, to_clear, urls):
             failures += 1
             print(f"[gh error] create {m.marker}: {e.stderr.strip()}", file=sys.stderr)
     for number in to_clear.values():
-        # Swap the label first: if it fails, no comment is posted and the next run retries.
+        # Comment first: if the label swap then fails, the issue keeps its label and
+        # the next run retries (at worst a repeated comment). The reverse order could
+        # drop the label and lose the comment for good.
         try:
-            gh("issue", "edit", str(number), "--remove-label", LABEL,
-               "--add-label", CLEARED_LABEL)
             gh("issue", "comment", str(number), "--body",
                "The mismatch is no longer present. Close this issue if the fix is final.")
+            gh("issue", "edit", str(number), "--remove-label", LABEL,
+               "--add-label", CLEARED_LABEL)
         except subprocess.CalledProcessError as e:
             failures += 1
             print(f"[gh error] clear #{number}: {e.stderr.strip()}", file=sys.stderr)
@@ -215,7 +227,8 @@ def main(argv=None):
         except FETCH_ERRORS as e:
             errors.append(f"{p['id']}: {e}")
     link_ok = url_resolves(cfg["canonical_url"])
-    mismatches = run_checks(pages, cfg["fact"], cfg["canonical_url"], link_ok)
+    mismatches = run_checks(pages, cfg["fact"], cfg["canonical_url"], link_ok is not False)
+    unsettled = {"supported-versions-link"} if link_ok is None else set()
 
     for m in mismatches:
         tag = "info (frozen)" if m.frozen else "mismatch"
@@ -230,7 +243,7 @@ def main(argv=None):
     if args.apply:
         opened, acknowledged = policy_issues()
         # A page that was not fetched is neither reported nor cleared this run.
-        to_create, to_clear = plan(mismatches, opened, acknowledged, set(pages))
+        to_create, to_clear = plan(mismatches, opened, acknowledged, set(pages), unsettled)
         failures = apply(to_create, to_clear, urls)
         print(f"opened {len(to_create)}, cleared {len(to_clear)}, gh failures {failures}")
     return 1 if errors or failures else 0

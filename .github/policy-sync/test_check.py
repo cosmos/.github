@@ -82,3 +82,46 @@ def test_bolded_link_does_not_capture_emphasis():
     facts = [{"id": "supported-versions-link", "pages": ["a"]}]
     text = "**https://docs.cosmos.network/sdk/latest/release-family**"
     assert check.run_checks({"a": page(text)}, facts, CANON) == []
+
+
+def test_unknown_link_probe_leaves_link_issue_open():
+    mk = check.marker("a", "supported-versions-link")
+    assert check.plan([], {mk: 4}, unsettled={"supported-versions-link"}) == ([], {})
+    assert check.plan([], {mk: 4}) == ([], {mk: 4})
+
+
+def test_probe_returns_none_on_non_404_http_error_and_false_on_404(monkeypatch):
+    import urllib.error
+
+    def raiser(code):
+        def f(*a, **k):
+            raise urllib.error.HTTPError("u", code, "x", {}, None)
+        return f
+
+    monkeypatch.setattr(check.urllib.request, "urlopen", raiser(503))
+    assert check.url_resolves("https://x") is None
+    monkeypatch.setattr(check.urllib.request, "urlopen", raiser(404))
+    assert check.url_resolves("https://x") is False
+
+
+def test_clear_posts_comment_before_swapping_label(monkeypatch):
+    calls = []
+    monkeypatch.setattr(check, "gh", lambda *a: calls.append(a[:2]) or "")
+    assert check.apply([], {"m": 5}, {}) == 0
+    kinds = [c for c in calls if c[0] == "issue"]
+    assert kinds == [("issue", "comment"), ("issue", "edit")]
+
+
+def test_failed_comment_keeps_label_so_next_run_retries(monkeypatch):
+    import subprocess
+    calls = []
+
+    def fake(*a):
+        calls.append(a[:2])
+        if a[:2] == ("issue", "comment"):
+            raise subprocess.CalledProcessError(1, "gh", stderr="boom")
+        return ""
+
+    monkeypatch.setattr(check, "gh", fake)
+    assert check.apply([], {"m": 5}, {}) == 1
+    assert ("issue", "edit") not in calls
