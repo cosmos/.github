@@ -1,0 +1,125 @@
+# Canonical facts for the public security-policy pages.
+# Source of truth: cosmos/security POLICY.md and the supported versions page
+# (cosmos/docs sdk/latest/release-family.mdx). Fragments are compared after
+# normalization: markdown links, emphasis and backticks are stripped, whitespace
+# is collapsed and case is ignored.
+
+canonical_url = "https://docs.cosmos.network/sdk/latest/release-family"
+
+# A frozen page is reported but never opens an issue.
+
+[[page]]
+id = "dotgithub-security"
+url = "https://raw.githubusercontent.com/cosmos/.github/main/SECURITY.md"
+
+[[page]]
+id = "security-policy-md"
+url = "https://raw.githubusercontent.com/cosmos/security/main/POLICY.md"
+
+[[page]]
+id = "docs-latest-release-family"
+url = "https://raw.githubusercontent.com/cosmos/docs/main/sdk/latest/release-family.mdx"
+
+[[page]]
+id = "docs-next-release-family"
+url = "https://raw.githubusercontent.com/cosmos/docs/main/sdk/next/release-family.mdx"
+
+[[page]]
+id = "docs-v054-release-family"
+url = "https://raw.githubusercontent.com/cosmos/docs/main/sdk/v0.54/release-family.mdx"
+
+[[page]]
+id = "docs-latest-security-policy"
+url = "https://raw.githubusercontent.com/cosmos/docs/main/sdk/latest/security/security-policy.mdx"
+
+[[page]]
+id = "docs-next-security-policy"
+url = "https://raw.githubusercontent.com/cosmos/docs/main/sdk/next/security/security-policy.mdx"
+
+[[page]]
+id = "docs-v054-security-policy"
+url = "https://raw.githubusercontent.com/cosmos/docs/main/sdk/v0.54/security/security-policy.mdx"
+
+[[page]]
+id = "docs-v053-security-policy"
+url = "https://raw.githubusercontent.com/cosmos/docs/main/sdk/v0.53/security/security-policy.mdx"
+frozen = true
+
+[[page]]
+id = "docs-latest-bug-bounty"
+url = "https://raw.githubusercontent.com/cosmos/docs/main/sdk/latest/security/bug-bounty.mdx"
+
+[[page]]
+id = "docs-next-bug-bounty"
+url = "https://raw.githubusercontent.com/cosmos/docs/main/sdk/next/security/bug-bounty.mdx"
+
+[[page]]
+id = "docs-v054-bug-bounty"
+url = "https://raw.githubusercontent.com/cosmos/docs/main/sdk/v0.54/security/bug-bounty.mdx"
+
+[[page]]
+id = "docs-v053-bug-bounty"
+url = "https://raw.githubusercontent.com/cosmos/docs/main/sdk/v0.53/security/bug-bounty.mdx"
+frozen = true
+
+[[fact]]
+id = "no-release-family"
+description = "The old term 'release family' no longer appears."
+pages = "all"
+banned = ['release\s+famil(?:y|ies)']
+
+[[fact]]
+id = "supported-set-term"
+description = "The page uses the term 'supported set'."
+pages = [
+  "security-policy-md",
+  "docs-latest-release-family", "docs-next-release-family", "docs-v054-release-family",
+  "docs-latest-security-policy", "docs-next-security-policy", "docs-v054-security-policy",
+]
+require = ["supported set"]
+
+[[fact]]
+id = "retiring-three-months"
+description = "A retiring version gets security patches only, for three months."
+pages = [
+  "security-policy-md",
+  "docs-latest-release-family", "docs-next-release-family", "docs-v054-release-family",
+  "docs-latest-security-policy", "docs-next-security-policy", "docs-v054-security-policy",
+]
+require = ["security patches only, with no bug fixes or new features, for three months"]
+
+[[fact]]
+id = "eol-notice-three-months"
+description = "Each end-of-life date is published at least three months ahead."
+pages = [
+  "security-policy-md",
+  "docs-latest-release-family", "docs-next-release-family", "docs-v054-release-family",
+  "docs-latest-security-policy", "docs-next-security-policy", "docs-v054-security-policy",
+]
+require = ["at least three months ahead"]
+
+[[fact]]
+id = "cometbft-v1-unsupported"
+description = "CometBFT v1.x is not supported."
+pages = [
+  "security-policy-md",
+  "docs-latest-release-family", "docs-next-release-family", "docs-v054-release-family",
+  "docs-latest-security-policy", "docs-next-security-policy", "docs-v054-security-policy",
+]
+require = ["cometbft v1.x is not supported"]
+
+[[fact]]
+id = "security-md-supported-versions"
+description = "SECURITY.md states the one-supported-set policy."
+pages = ["dotgithub-security"]
+require = [
+  "we support one version each of cosmos sdk, cometbft, cosmos evm and cosmwasm",
+  "receives security patches for three months and then reaches end of life",
+]
+
+# Every link to the supported versions page uses the canonical URL, and the
+# canonical URL resolves. Pages that contain no such link are skipped.
+[[fact]]
+id = "supported-versions-link"
+description = "Links to the supported versions page use the canonical URL."
+pages = ["dotgithub-security", "security-policy-md"]
