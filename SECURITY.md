@@ -252,6 +252,21 @@ the team that imposed it.
 
 ------------------------------------------------------------------------
 
+## Supported Versions
+
+We support one version each of Cosmos SDK, CometBFT, Cosmos EVM and CosmWasm,
+tested and released together. We replace a version only for an API-breaking
+change. The replaced version receives security patches for three months and then
+reaches end of life. We publish the end-of-life date on the
+[supported versions page](https://docs.cosmos.network/sdk/latest/release-family)
+on the day we replace the version.
+
+We fix actively exploited vulnerabilities in supported versions right away,
+outside the monthly security release, as described in
+[Active exploitation](#active-exploitation).
+
+------------------------------------------------------------------------
+
 ## Repository Scope
 
 Supported components are the versions in the current supported set and the
