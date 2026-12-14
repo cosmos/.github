@@ -12,7 +12,8 @@ never closes an issue.
   label to `policy-sync-cleared`.
 - Closing an issue while the mismatch persists acknowledges it, and the check
   does not open it again. Remove the `policy-sync` label from the closed issue to
-  re-arm it.
+  re-arm it. A closed issue stays acknowledged even if the fix lands and the
+  page later regresses.
 - A page that fails to fetch is skipped for that run, and the run fails. Issues
   for the other pages are still opened and cleared.
 
